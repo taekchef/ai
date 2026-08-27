@@ -1439,7 +1439,7 @@ describe('GatewayLanguageModel', () => {
       });
     });
 
-    it('should fall back to the requested model id when no x-model-id header is present', async () => {
+    it('should preserve stream metadata when no x-model-id header is present', async () => {
       server.urls['https://api.test.com/language-model'].response = {
         type: 'stream-chunks',
         chunks: [
@@ -1457,11 +1457,11 @@ describe('GatewayLanguageModel', () => {
       const chunks = await convertReadableStreamToArray(stream);
       expect(chunks[1]).toMatchObject({
         type: 'response-metadata',
-        modelId: 'test-model',
+        modelId: 'gemini-3-flash-preview',
       });
     });
 
-    it('should report the requested model id when the response-metadata chunk omits modelId', async () => {
+    it('should leave modelId unset when both the header and stream metadata omit it', async () => {
       server.urls['https://api.test.com/language-model'].response = {
         type: 'stream-chunks',
         chunks: [
@@ -1477,9 +1477,9 @@ describe('GatewayLanguageModel', () => {
       });
 
       const chunks = await convertReadableStreamToArray(stream);
-      expect(chunks[1]).toMatchObject({
+      expect(chunks[1]).toEqual({
         type: 'response-metadata',
-        modelId: 'test-model',
+        id: 'test-id',
       });
     });
   });
